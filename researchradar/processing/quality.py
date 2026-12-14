@@ -38,7 +38,9 @@ def is_relevant(record: Record) -> bool:
     if len(terms) == 1:
         return body_tokens.count(terms[0]) >= 2
     required_matches = max(2, (len(terms) + 1) // 2)
-    return title_matches >= 1 and title_matches + body_matches >= required_matches
+    # Research papers often use a natural variation such as "automatic
+    # speech recognition" rather than repeating every word in the query.
+    return title_matches >= required_matches and title_matches + body_matches >= len(terms)
 
 
 def _tokens(text: str) -> list[str]:

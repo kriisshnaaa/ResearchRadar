@@ -69,9 +69,9 @@ class Settings:
     @classmethod
     def from_env(cls, env_file: Optional[str] = None, require_delivery: bool = True) -> "Settings":
         load_dotenv(env_file)
-        provider = os.getenv("NEWS_API_PROVIDER", "disabled").strip().lower()
-        if provider not in {"disabled", "gnews"}:
-            raise ValueError("NEWS_API_PROVIDER must be 'disabled' or 'gnews'")
+        provider = os.getenv("NEWS_API_PROVIDER", "auto").strip().lower()
+        if provider not in {"auto", "disabled", "gnews", "google_news_rss"}:
+            raise ValueError("NEWS_API_PROVIDER must be 'auto', 'disabled', 'gnews', or 'google_news_rss'")
         settings = cls(
             gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
             gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),

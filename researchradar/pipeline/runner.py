@@ -39,7 +39,7 @@ class PipelineRunner:
         self.database = database or Database(settings.sqlite_path)
         self.summarizer = summarizer or GeminiSummarizer(
             settings.gemini_api_key, settings.gemini_model, settings.gemini_max_input_chars,
-            settings.max_retries,
+            settings.max_retries, timeout_seconds=settings.request_timeout_seconds,
         )
         self.delivery = delivery or TelegramDelivery(
             settings.telegram_bot_token, settings.telegram_chat_id, settings.request_timeout_seconds,
@@ -59,6 +59,8 @@ class PipelineRunner:
                       self.settings.rss_max_results_per_feed),
         ]
         for source in sources:
+            source_name = getattr(source, "name", source.__class__.__name__)
+            logger.info("Fetching from %s", source_name)
             try:
                 result = source.fetch(topic)
             except Exception as exc:
@@ -76,7 +78,15 @@ class PipelineRunner:
             statuses.append(result.status)
             collected.extend(result.items)
         self.database.save_source_statuses(run_id, statuses)
-        processed = filter_quality(normalize_records(collected), self.settings.min_text_length)
+        logger.info("Filtering and deduplicating %d collected records", len(collected))
+        # Keep valid source evidence for Gemini to judge semantically. The
+        # deterministic filter removes malformed/empty records; Gemini decides
+        # whether each surviving candidate is genuinely on-topic.
+        processed = filter_quality(
+            normalize_records(collected),
+            self.settings.min_text_length,
+            require_relevance=False,
+        )
         deduped, warning = deduplicate(processed, self.settings.semantic_dedup_enabled,
                                         self.settings.semantic_dedup_threshold)
         ranked = rank_items(deduped, topic, self.settings.max_total_items)
@@ -92,6 +102,7 @@ class PipelineRunner:
             self.database.finish_run(run_id, "no_items", 0, result.error)
             return result
         try:
+            logger.info("Generating digest with Gemini from %d records", len(selected))
             result.digest = self.summarizer.summarize(topic, selected)
         except Exception as exc:
             result.error = str(exc)
@@ -99,6 +110,7 @@ class PipelineRunner:
             self.database.finish_run(run_id, "failed", len(selected), result.error)
             return result
         try:
+            logger.info("Sending digest to Telegram")
             parts = self.delivery.send(result.digest.text)
             result.delivery_status = "sent"
             self.database.set_delivery(run_id, "sent", parts_sent=parts)

@@ -85,6 +85,17 @@ Create an engaging, polished Telegram research digest using the supplied
 records. The reader should finish the briefing understanding what changed,
 what is interesting about it, and why it matters.
 
+The supplied records are valid candidates, not guaranteed topic matches. Judge
+each candidate semantically against the exact topic before using it. Keep a
+candidate when its title or evidence is substantively about the topic or a
+clear domain synonym; discard it when the topic appears only incidentally.
+Do not reject a valid paper merely because it uses a natural variation of the
+topic wording. Do not say that no developments or sources were found when
+relevant candidates are supplied. Use the strongest relevant records, even
+when they describe incremental research, product updates, benchmarks,
+datasets, or engineering improvements. If every candidate is unrelated, say
+so briefly and do not invent a development.
+
 Use this structure:
 
 🚀 <b>RESEARCHRADAR | {topic.upper()}</b>
@@ -133,6 +144,8 @@ QUALITY REQUIREMENTS
 - Prefer specific insights over generic commentary.
 - Do not repeat the same source link unnecessarily.
 - Every link must exactly match a supplied record URL.
+- Copy URLs character-for-character from the supplied URL fields. Do not
+  rewrite, shorten, redirect, add tracking parameters, or invent links.
 - Do not invent a source or imply that a paper proves more than it does.
 - If there are fewer strong findings, explain fewer findings properly.
 - Keep the final briefing within 2500 characters, including formatting
@@ -159,8 +172,12 @@ paragraphs. Explain the most important developments with enough context
 to understand what happened, how it works, and why it matters.
 
 Use only supplied evidence. Never invent facts, metrics, dates, or URLs.
-Attribute claims to their sources and include the original links.
-Exclude weak or repetitive findings. Do not fill space with generic text.
+Attribute claims to their sources and include the original links. Decide
+relevance semantically rather than requiring every literal topic word.
+Copy each URL exactly from a supplied URL field.
+Exclude only unrelated, weak, or repetitive findings, and use the strongest
+available relevant records instead. Do not return a "no developments found"
+message if at least one candidate is substantively relevant.
 Return only the finished briefing, under 2500 characters.
 """
 

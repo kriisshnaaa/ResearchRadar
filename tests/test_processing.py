@@ -55,3 +55,33 @@ def test_relevance_accepts_strong_partial_match_for_multiword_topic():
         topic="automation using ai agents",
     )
     assert is_relevant(record)
+
+
+def test_relevance_rejects_broad_article_with_weak_topic_overlap():
+    record = item(
+        "Introducing Quine, an AI research system for biology",
+        "https://four.example",
+        "Microsoft describes a multimodal world model for biological research.",
+        topic="speech recognition system",
+    )
+    assert not is_relevant(record)
+
+
+def test_relevance_accepts_speech_recognition_variation():
+    record = item(
+        "End-to-end automatic speech recognition with neural models",
+        "https://five.example",
+        "This paper evaluates speech recognition accuracy on conversational audio.",
+        topic="speech recognition system",
+    )
+    assert is_relevant(record)
+
+
+def test_quality_can_keep_valid_candidates_for_semantic_review():
+    candidate = item(
+        "Automatic speech recognition with neural models",
+        "https://six.example",
+        "A valid research abstract about speech recognition.",
+        topic="speech recognition system",
+    )
+    assert filter_quality([candidate], require_relevance=False) == [candidate]
